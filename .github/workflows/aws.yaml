@@ -1,0 +1,42 @@
+name: Build and push to aws
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+
+        steps:
+        - name: Checkout repo
+          uses: actions/checkout@v3
+
+        - name: Setup .NET
+          uses: actions/setup-dotnet@v3
+          with:
+            dotnet-version: '10.0.x'
+        
+        # restore --> installera beroenden för projektet
+        # publish -o site --> skapa projektet i mappen "site"
+        - name: Build project
+          run: dotnet restore; dotnet publish -o site;
+
+        # zippa projektet innan deploy till aws
+        # zip ../site.zip * --> skapa zip filen i rotkatalogen, inkludera allt i mappen vi är i
+        - name: Create zip package
+          run: cd site; zip ../site.zip *;
+
+        # pusha upp zippen till aws
+        # använd ett script som någon redan lagt upp på github
+        - name: Deploy to aws ElasticBean
+          uses: einaregilsson/beanstalk-deploy@v21
+          with:
+            aws_access_key: ${{secrets.AWS_ACCESS_KEY_ID}}      # skapade secret i github
+            aws_secret_key: ${{secrets.AWS_SECRET_ACCESS_KEY}}  # skapade secret i github
+            application_name: calculator API    # namn från aws
+            environment_name: CalculatorAPI-env # namn från aws
+            version_label: ${{github.run_id}}   # tal som körningen får frå gh
+            region: eu-north-1                  # region från aws
+            deployment_package: site.zip        # zip-filen vi skapade
