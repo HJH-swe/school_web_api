@@ -1,6 +1,7 @@
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
+// 3 endpoints
 app.MapGet("/", () => "Hello World!");
 
 app.MapGet("/add", (int a, int b) => AddNumbers(a, b));

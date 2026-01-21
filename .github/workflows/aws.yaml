@@ -16,15 +16,15 @@ jobs:
         - name: Setup .NET
           uses: actions/setup-dotnet@v3
           with:
-            dotnet-version: '10.0.x'
+            dotnet-version: '10.0.x'    # se till att det är samma version som i .csproj
         
         # restore --> installera beroenden för projektet
-        # publish -o site --> skapa projektet i mappen "site"
+        # publish -o site --> skapa projektet (byggda versionen) i mappen "site"
         - name: Build project
           run: dotnet restore; dotnet publish -o site;
 
         # zippa projektet innan deploy till aws
-        # zip ../site.zip * --> skapa zip filen i rotkatalogen, inkludera allt i mappen vi är i
+        # zip ../site.zip * --> skapa zip filen utanför mappen site, inkludera allt i mappen vi är i
         - name: Create zip package
           run: cd site; zip ../site.zip *;
 
